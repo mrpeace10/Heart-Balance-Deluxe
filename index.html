@@ -709,10 +709,10 @@
   // ─── DATA ────────────────────────────────────────────────────────────────────
   const characters = [
     { id:1, name:"Shalom", gender:"boy", trait:"Thoughtful", hobby:"Collecting Coins", bio:"Caring, reflective, and values honesty and emotional depth.",
-      likes:["Talk Things Out","Write a Letter","Bookstore Date","Museum Date","Study Date","Picnic Date","Cook Together","Chocolate Box"],
+      likes:["Talk Things Out","Write a Letter","Bookstore Date","Museum Date","Study Date","Picnic Date","Cook Together","Apology Note"],
       dislikes:["Loud Party","Ignore Problem","Work Overtime","Fancy Gift","Road Trip"], matchId:2 },
     { id:2, name:"Jemily", gender:"girl", trait:"Warm", hobby:"Studying", bio:"Sweet, affectionate, and happiest when she feels chosen and prioritized.",
-      likes:["Study Date","Write a Letter","Movie Night","Bookstore Date","Buy Flowers","Picnic Date","Romantic Dinner","Apology Note","Museum Date"],
+      likes:["Study Date","Write a Letter","Movie Night","Bookstore Date","Buy Flowers","Picnic Date","Romantic Dinner","Chocolate Box","Museum Date"],
       dislikes:["Coffee Date","Ignore Problem","Work Overtime","Loud Party","Adventure Date"], matchId:1 },
     { id:3, name:"Jenny", gender:"girl", trait:"Creative", hobby:"Painting", bio:"Expressive and full of imagination. Loves thoughtful, meaningful experiences.",
       likes:["Art Date","Write a Letter","Bookstore Date","Museum Date","Picnic Date","Romantic Dinner","Chocolate Box","Talk Things Out"],
@@ -1079,13 +1079,7 @@
       div.innerHTML = `
         <h4>${act.emoji} ${act.name} ${badges}</h4>
         <div class="desc">${act.text}</div>
-        <div class="stats-row">
-          <span class="stat-pill sp-h">😊 ${fmtSigned(act.happiness)}</span>
-          <span class="stat-pill sp-r">💗 ${fmtSigned(act.relationship)}</span>
-          <span class="stat-pill sp-t">🤝 ${fmtSigned(act.trust)}</span>
-          <span class="stat-pill sp-e">⚡ ${fmtSigned(act.energy)}</span>
-          <span class="stat-pill sp-m">💵 ${act.moneyGain ? "+" + act.moneyGain : "-" + act.cost}</span>
-        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">💵 Cost: ${act.moneyGain ? "earns +" + act.moneyGain : act.cost === 0 ? "Free" : act.cost}</div>
         <button class="btn-primary" style="width:100%;font-size:13px;padding:9px;">Choose</button>
       `;
       div.querySelector("button").onclick = () => playActivity(act);
@@ -1111,13 +1105,7 @@
         <div style="font-size:20px;margin-bottom:6px;">${item.emoji}</div>
         <h4 style="font-size:14px;margin-bottom:4px;">${item.name} ${badges}</h4>
         <p style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.4;">${item.text}</p>
-        <div class="stats-row" style="margin-bottom:8px;">
-          ${item.happiness ? `<span class="stat-pill sp-h">😊 ${fmtSigned(item.happiness)}</span>` : ""}
-          ${item.relationship ? `<span class="stat-pill sp-r">💗 ${fmtSigned(item.relationship)}</span>` : ""}
-          ${item.trust ? `<span class="stat-pill sp-t">🤝 ${fmtSigned(item.trust)}</span>` : ""}
-          ${item.energy ? `<span class="stat-pill sp-e">⚡ ${fmtSigned(item.energy)}</span>` : ""}
-          <span class="stat-pill sp-m">💵 -${item.cost}</span>
-        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">💵 Cost: ${item.cost === 0 ? "Free" : item.cost}</div>
         <button class="btn-secondary" style="width:100%;font-size:12px;padding:8px;">Buy</button>
       `;
       div.querySelector("button").onclick = () => buyItem(item);
@@ -1215,13 +1203,7 @@
     event.choices.forEach(choice => {
       const btn = document.createElement("button");
       btn.className = "btn-choice";
-      btn.innerHTML = `<strong>${choice.label}</strong><br><span style="font-size:12px;color:var(--muted);">${choice.result}</span>
-      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;">
-        ${choice.happiness ? `<span class="stat-pill sp-h" style="font-size:10px;">😊 ${fmtSigned(choice.happiness)}</span>` : ""}
-        ${choice.relationship ? `<span class="stat-pill sp-r" style="font-size:10px;">💗 ${fmtSigned(choice.relationship)}</span>` : ""}
-        ${choice.trust ? `<span class="stat-pill sp-t" style="font-size:10px;">🤝 ${fmtSigned(choice.trust)}</span>` : ""}
-        ${choice.money ? `<span class="stat-pill sp-m" style="font-size:10px;">💵 ${fmtSigned(choice.money)}</span>` : ""}
-      </div>`;
+      btn.innerHTML = `<strong>${choice.label}</strong>`;
       btn.onclick = () => resolveEvent(choice);
       choicesBox.appendChild(btn);
     });
