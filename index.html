@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Balance Deluxe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0c14;
+      --surface: rgba(255,255,255,0.05);
+      --surface2: rgba(255,255,255,0.09);
+      --border: rgba(255,255,255,0.1);
+      --pink: #f06292;
+      --pink-dark: #c2185b;
+      --pink-glow: rgba(240,98,146,0.35);
+      --gold: #ffd54f;
+      --teal: #4dd0e1;
+      --green: #66bb6a;
+      --red: #ef5350;
+      --yellow: #ffca28;
+      --blue: #42a5f5;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(240,98,146,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(66,165,245,0.1) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 24px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #f9a8d4, #f06292, #ffd54f);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .topbar p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    /* PANELS */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .panel h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .panel h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+
+    /* BUTTONS */
+    button { border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s ease; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      color: white;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 15px var(--pink-glow);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px var(--pink-glow); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.16); }
+
+    .btn-choice {
+      width: 100%;
+      text-align: left;
+      background: rgba(255,255,255,0.06);
+      color: white;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .btn-choice:hover { background: rgba(240,98,146,0.14); border-color: var(--pink); transform: translateX(4px); }
+
+    /* CARDS */
+    .grid { display: grid; gap: 14px; }
+    .cards { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid transparent;
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(240,98,146,0.08), transparent);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .card:hover { transform: translateY(-5px); border-color: rgba(240,98,146,0.4); }
+    .card:hover::before { opacity: 1; }
+    .card.selected { border-color: var(--pink); background: rgba(240,98,146,0.1); }
+    .card.correct { border-color: var(--green); background: rgba(102,187,106,0.12); }
+    .card.wrong { border-color: var(--red); background: rgba(239,83,80,0.1); animation: shake 0.4s ease; }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .avatar {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-weight: 700; font-size: 18px;
+      font-family: 'Playfair Display', serif;
+      background: linear-gradient(135deg, var(--pink-dark), var(--pink));
+      margin-bottom: 12px;
+      box-shadow: 0 4px 15px var(--pink-glow);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      font-size: 11px;
+      margin-right: 5px;
+      margin-top: 5px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+
+    .stat-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .stat-card .value { font-size: 26px; font-weight: 700; font-family: 'Playfair Display', serif; }
+    .stat-card .warning { font-size: 11px; color: var(--red); margin-top: 4px; animation: pulse 1.2s infinite; }
+
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .stat-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .fill { height: 100%; border-radius: 999px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+    .fill-pink { background: linear-gradient(90deg, var(--pink-dark), var(--pink)); }
+    .fill-blue { background: linear-gradient(90deg, #1565c0, var(--blue)); }
+    .fill-green { background: linear-gradient(90deg, #2e7d32, var(--green)); }
+    .fill-yellow { background: linear-gradient(90deg, #f57f17, var(--yellow)); }
+    .fill-teal { background: linear-gradient(90deg, #00695c, var(--teal)); }
+
+    .stat-icon { font-size: 22px; position: absolute; right: 12px; top: 12px; opacity: 0.5; }
+
+    /* ACTIVITIES */
+    .activities-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+
+    .activity-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .activity-card:hover { border-color: rgba(240,98,146,0.5); background: rgba(240,98,146,0.07); transform: translateY(-2px); }
+    .activity-card h4 { font-size: 15px; margin-bottom: 5px; }
+    .activity-card .desc { font-size: 12px; color: var(--muted); margin-bottom: 8px; line-height: 1.4; }
+    .activity-card .stats-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .stat-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+    .sp-h { background: rgba(240,98,146,0.2); color: #f9a8d4; }
+    .sp-r { background: rgba(102,187,106,0.2); color: #a5d6a7; }
+    .sp-t { background: rgba(255,202,40,0.2); color: #fff176; }
+    .sp-e { background: rgba(66,165,245,0.2); color: #90caf9; }
+    .sp-m { background: rgba(255,255,255,0.1); color: #ccc; }
+
+    .liked-badge { font-size: 10px; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+    .likes-it { background: rgba(102,187,106,0.3); color: #a5d6a7; }
+    .dislikes-it { background: rgba(239,83,80,0.3); color: #ef9a9a; }
+
+    /* SHOP */
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+    .shop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      transition: all 0.2s;
+    }
+    .shop-card:hover { border-color: rgba(255,213,79,0.5); background: rgba(255,213,79,0.06); transform: translateY(-2px); }
+
+    /* MOOD INDICATOR */
+    .mood-banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mood-great { background: rgba(102,187,106,0.18); border: 1px solid rgba(102,187,106,0.4); color: #a5d6a7; }
+    .mood-ok { background: rgba(255,202,40,0.14); border: 1px solid rgba(255,202,40,0.35); color: #fff176; }
+    .mood-bad { background: rgba(239,83,80,0.14); border: 1px solid rgba(239,83,80,0.35); color: #ef9a9a; animation: pulse 1.5s infinite; }
+    .mood-critical { background: rgba(239,83,80,0.25); border: 2px solid var(--red); color: #ff6b6b; animation: pulse 0.8s infinite; }
+
+    /* STAGE BADGE */
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(240,98,146,0.2);
+      color: #f9a8d4;
+      font-weight: 600;
+      font-size: 13px;
+      border: 1px solid rgba(240,98,146,0.3);
+    }
+
+    /* TIPS */
+    .tip-box {
+      background: rgba(255,213,79,0.08);
+      border: 1px solid rgba(255,213,79,0.25);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--gold);
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    /* EVENT PANEL */
+    #event-panel {
+      background: rgba(240,98,146,0.08);
+      border: 2px solid rgba(240,98,146,0.4);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 16px;
+      animation: slideIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #event-panel::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 150px; height: 150px;
+      background: radial-gradient(circle, rgba(240,98,146,0.2), transparent 70%);
+      pointer-events: none;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    #event-panel h2 { font-family: 'Playfair Display', serif; font-size: 22px; }
+    #event-panel .event-emoji { font-size: 30px; margin-bottom: 8px; }
+
+    /* TURN RESULT */
+    .result-flash {
+      animation: flash 0.5s ease;
+    }
+    @keyframes flash {
+      0% { background: rgba(240,98,146,0.25); }
+      100% { background: var(--surface); }
+    }
+
+    /* ENDING */
+    .ending-win { border: 2px solid rgba(102,187,106,0.6); background: rgba(102,187,106,0.1); }
+    .ending-loss { border: 2px solid rgba(239,83,80,0.5); background: rgba(239,83,80,0.1); }
+    .ending-neutral { border: 2px solid rgba(255,202,40,0.5); background: rgba(255,202,40,0.08); }
+
+    /* POPUP OVERLAY */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .popup-box {
+      background: #171722;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 460px;
+      width: 90%;
+      position: relative;
+      animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 40px rgba(240,98,146,0.1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .popup-box h2 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 8px; }
+    .popup-box p { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 14px; }
+    .popup-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: white;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .popup-close:hover { background: rgba(255,255,255,0.2); }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 10px;
+    }
+    .toast {
+      background: #1e1e2e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 13px;
+      max-width: 300px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      animation: toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast.fade-out { animation: toastOut 0.3s ease forwards; }
+    @keyframes toastOut {
+      to { opacity: 0; transform: translateY(10px) scale(0.9); }
+    }
+    .toast-icon { font-size: 18px; flex-shrink: 0; }
+    .toast-text { flex: 1; }
+    .toast-text strong { display: block; margin-bottom: 2px; color: var(--text); }
+    .toast-text span { color: var(--muted); }
+    .toast.toast-warn { border-color: rgba(239,83,80,0.5); background: rgba(30,20,22,0.97); }
+    .toast.toast-good { border-color: rgba(102,187,106,0.5); }
+    .toast.toast-info { border-color: rgba(66,165,245,0.5); }
+
+    /* PROGRESS BAR (turn) */
+    .turn-progress {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+    .turn-dot {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      transition: background 0.3s;
+    }
+    .turn-dot.done { background: var(--pink); }
+    .turn-dot.current { background: var(--gold); animation: pulse 1.2s infinite; }
+
+    /* COUPLE INTRO */
+    .couple-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .couple-avatars { display: flex; gap: -8px; }
+    .couple-avatars .avatar { margin: 0; width: 50px; height: 50px; font-size: 16px; }
+    .couple-avatars .avatar:last-child { margin-left: -14px; border: 2px solid var(--bg); }
+
+    /* SIDEBAR */
+    .person-mini {
+      background: var(--surface2);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+    .person-mini h4 { font-size: 14px; margin-bottom: 4px; }
+    .mood-emoji { font-size: 18px; }
+
+    /* HISTORY */
+    .history-item {
+      background: rgba(0,0,0,0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      border-left: 3px solid transparent;
+    }
+    .history-item.hi-good { border-left-color: var(--green); }
+    .history-item.hi-bad { border-left-color: var(--red); }
+    .history-item.hi-event { border-left-color: var(--pink); }
+
+    /* ACHIEVEMENT */
+    .achievement {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,213,79,0.1);
+      border: 1px solid rgba(255,213,79,0.3);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      font-size: 13px;
+      animation: slideIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .hidden { display: none !important; }
+
+    /* RESPONSIVE */
+    @media (max-width: 960px) {
+      #main-layout { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 14px; }
+      .topbar h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <h1>💞 Heart Balance Deluxe</h1>
+      <p>Match the couple • Learn personalities • Survive drama • Build a future</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn-secondary" onclick="showHowToPlay()">📖 How to Play</button>
+      <button class="btn-secondary" onclick="resetGame()">↩ Restart</button>
+    </div>
+  </div>
+
+  <!-- MESSAGE BAR -->
+  <div id="message" class="panel" style="text-align:center;font-size:15px;color:var(--muted);"></div>
+
+  <!-- MATCHING SCREEN -->
+  <div id="match-screen">
+    <div class="panel" style="text-align:center;padding:24px;">
+      <div style="font-size:32px;margin-bottom:8px;">💑</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:24px;margin-bottom:8px;">Choose Your Couple</h2>
+      <p style="color:var(--muted);font-size:14px;max-width:480px;margin:0 auto 12px;">Pick any boy and any girl to pair together. Study their personalities and hobbies — their likes and dislikes will shape your entire relationship!</p>
+      <div class="tip-box" style="max-width:480px;margin:0 auto;">
+        <span>💡</span>
+        <span>Read each person's <strong>likes</strong> and <strong>dislikes</strong> — they become important once you start the relationship!</span>
+      </div>
+    </div>
+    <div id="character-list" class="grid cards"></div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="hidden">
+    <div id="main-layout" class="grid" style="grid-template-columns: 1.3fr 0.7fr; gap: 18px;">
+
+      <!-- LEFT COLUMN -->
+      <div>
+        <!-- Couple Header -->
+        <div class="panel">
+          <div class="couple-header">
+            <div class="couple-avatars">
+              <div class="avatar" id="avatar-a">??</div>
+              <div class="avatar" id="avatar-b" style="background:linear-gradient(135deg,#1565c0,#42a5f5);">??</div>
+            </div>
+            <div style="flex:1;">
+              <h2 id="couple-title" style="font-family:'Playfair Display',serif;font-size:22px;margin-bottom:4px;"></h2>
+              <p id="couple-desc" style="color:var(--muted);font-size:13px;margin-bottom:8px;"></p>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="stage-badge" id="stage-label">Talking</span>
+                <span id="special-pair-badge" class="hidden" style="font-size:12px;padding:6px 12px;background:rgba(255,213,79,0.15);border:1px solid rgba(255,213,79,0.3);border-radius:999px;color:var(--gold);">⭐ Special Pair</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Turn Progress -->
+        <div class="panel" style="padding:14px 20px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-size:13px;color:var(--muted);">Day Progress</span>
+            <span style="font-size:13px;font-weight:600;">Day <span id="day-value">1</span> / 20</span>
+          </div>
+          <div class="turn-progress" id="turn-progress"></div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="label">Happiness</div>
+            <div class="value" id="happiness-value">70</div>
+            <span class="stat-icon">😊</span>
+            <div class="stat-bar"><div id="happiness-bar" class="fill fill-pink" style="width:70%"></div></div>
+            <div id="happiness-warn" class="warning hidden">⚠ Very low!</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Relationship</div>
+            <div class="value" id="relationship-value">55</div>
+            <span class="stat-icon">💗</span>
+            <div class="stat-bar"><div id="relationship-bar" class="fill fill-green" style="width:55%"></div></div>
+            <div id="relationship-warn" class="warning hidden">⚠ Fading!</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Trust</div>
+            <div class="value" id="trust-value">52</div>
+            <span class="stat-icon">🤝</span>
+            <div class="stat-bar"><div id="trust-bar" class="fill fill-yellow" style="width:52%"></div></div>
+            <div id="trust-warn" class="warning hidden">⚠ Cracking!</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Money 💵</div>
+            <div class="value" id="money-value">100</div>
+            <span class="stat-icon">💰</span>
+            <div class="stat-bar"><div id="money-bar" class="fill fill-blue" style="width:62%"></div></div>
+            <div id="money-warn" class="warning hidden">⚠ Low funds!</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Energy</div>
+            <div class="value" id="energy-value">70</div>
+            <span class="stat-icon">⚡</span>
+            <div class="stat-bar"><div id="energy-bar" class="fill fill-teal" style="width:70%"></div></div>
+            <div id="energy-warn" class="warning hidden">⚠ Exhausted!</div>
+          </div>
+        </div>
+
+        <!-- Mood Banner -->
+        <div id="mood-banner" class="mood-banner mood-great">
+          <span>💞</span>
+          <span id="mood-text">Things are looking great! Keep it up.</span>
+        </div>
+
+        <!-- Tip of the turn -->
+        <div id="tip-box" class="tip-box">
+          <span>💡</span>
+          <span id="tip-text">Pick an activity that matches what your partner likes for bonus points.</span>
+        </div>
+
+        <!-- Event Panel -->
+        <div id="event-panel" class="hidden">
+          <div id="event-emoji" class="event-emoji"></div>
+          <h2 id="event-title">Event</h2>
+          <p id="event-text" style="color:var(--muted);margin-top:8px;font-size:14px;line-height:1.6;"></p>
+          <div id="event-choices"></div>
+        </div>
+
+        <!-- Activities -->
+        <div class="panel">
+          <h2>🎯 Choose Daily Activity</h2>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Green badges = liked. Red badges = disliked. Pick wisely!</p>
+          <div id="activity-list" class="activities-grid"></div>
+        </div>
+
+        <!-- Shop -->
+        <div class="panel">
+          <h2>🛍 Gifts & Actions</h2>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Use gifts to repair damage or spark romance. No day limit.</p>
+          <div id="shop-list" class="shop-grid"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div>
+        <!-- People Summary -->
+        <div class="panel">
+          <h2 style="margin-bottom:12px;">👥 Your Couple</h2>
+          <div id="people-summary"></div>
+        </div>
+
+        <!-- Turn Summary -->
+        <div class="panel" id="turn-summary-panel">
+          <h2 style="margin-bottom:10px;">📋 Last Turn</h2>
+          <div id="turn-summary" style="font-size:13px;color:var(--muted);">No turn played yet.</div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="panel">
+          <h2 style="margin-bottom:10px;">🏆 Achievements</h2>
+          <div id="achievements-list" style="font-size:13px;color:var(--muted);">Play to unlock achievements!</div>
+        </div>
+
+        <!-- History -->
+        <div class="panel">
+          <h2 style="margin-bottom:8px;">📖 Story So Far</h2>
+          <div id="history-list"></div>
+        </div>
+
+        <!-- Result Box -->
+        <div id="result-box" class="panel hidden"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- POPUP OVERLAY -->
+<div id="popup-overlay" class="popup-overlay hidden" onclick="closePopup(event)">
+  <div class="popup-box" id="popup-box">
+    <button class="popup-close" onclick="closePopup()">✕</button>
+    <div id="popup-content"></div>
+  </div>
+</div>
+
+<script>
+  // ─── DATA ────────────────────────────────────────────────────────────────────
+  const characters = [
+    { id:1, name:"Shalom", gender:"boy", trait:"Thoughtful", hobby:"Collecting Coins", bio:"Caring, reflective, and values honesty and emotional depth.",
+      likes:["Talk Things Out","Write a Letter","Bookstore Date","Museum Date","Study Date","Picnic Date","Cook Together","Chocolate Box"],
+      dislikes:["Loud Party","Ignore Problem","Work Overtime","Fancy Gift","Road Trip"], matchId:2 },
+    { id:2, name:"Jemily", gender:"girl", trait:"Warm", hobby:"Studying", bio:"Sweet, affectionate, and happiest when she feels chosen and prioritized.",
+      likes:["Study Date","Write a Letter","Movie Night","Bookstore Date","Buy Flowers","Picnic Date","Romantic Dinner","Apology Note","Museum Date"],
+      dislikes:["Coffee Date","Ignore Problem","Work Overtime","Loud Party","Adventure Date"], matchId:1 },
+    { id:3, name:"Jenny", gender:"girl", trait:"Creative", hobby:"Painting", bio:"Expressive and full of imagination. Loves thoughtful, meaningful experiences.",
+      likes:["Art Date","Write a Letter","Bookstore Date","Museum Date","Picnic Date","Romantic Dinner","Chocolate Box","Talk Things Out"],
+      dislikes:["Work Overtime","Loud Party","Ignore Problem","Road Trip","Coffee Date"], matchId:10 },
+    { id:4, name:"Summer", gender:"girl", trait:"Adventurous", hobby:"Traveling", bio:"Energetic, bold, and always chasing a fun new memory.",
+      likes:["Road Trip","Adventure Date","Loud Party","Coffee Date","Picnic Date","Fancy Gift"],
+      dislikes:["Stay Home","Ignore Problem","Study Date","Bookstore Date","Recharge Day"], matchId:7 },
+    { id:5, name:"Hope", gender:"girl", trait:"Calm", hobby:"Reading", bio:"Peaceful and grounded. She values quiet comfort and patience.",
+      likes:["Bookstore Date","Movie Night","Stay Home","Study Date","Write a Letter","Chocolate Box","Picnic Date","Recharge Day","Museum Date"],
+      dislikes:["Loud Party","Road Trip","Adventure Date","Work Overtime","Ignore Problem"], matchId:9 },
+    { id:6, name:"Alex", gender:"girl", trait:"Reliable", hobby:"Cooking", bio:"Steady, practical, and loyal. Likes security and consistency.",
+      likes:["Cook Together","Stay Home","Talk Things Out","Romantic Dinner","Apology Note","Write a Letter","Movie Night","Recharge Day"],
+      dislikes:["Ignore Problem","Fancy Gift","Road Trip","Loud Party","Adventure Date"], matchId:8 },
+    { id:7, name:"Xavier", gender:"boy", trait:"Bold", hobby:"Music", bio:"Confident, expressive, and drawn to excitement and energy.",
+      likes:["Loud Party","Adventure Date","Road Trip","Coffee Date","Fancy Gift","Picnic Date","Art Date"],
+      dislikes:["Stay Home","Study Date","Museum Date","Write a Letter","Recharge Day"], matchId:4 },
+    { id:8, name:"Leon", gender:"boy", trait:"Chill", hobby:"Gaming", bio:"Relaxed and funny. Likes simple fun without too much pressure.",
+      likes:["Movie Night","Stay Home","Coffee Date","Chocolate Box","Recharge Day","Picnic Date","Fancy Gift"],
+      dislikes:["Talk Things Out","Work Overtime","Road Trip","Museum Date","Art Date"], matchId:6 },
+    { id:9, name:"David", gender:"boy", trait:"Loyal", hobby:"Football", bio:"Protective and committed. Trust matters a lot to him.",
+      likes:["Adventure Date","Talk Things Out","Cook Together","Apology Note","Romantic Dinner","Picnic Date","Write a Letter","Road Trip"],
+      dislikes:["Ignore Problem","Fancy Gift","Loud Party","Coffee Date","Work Overtime"], matchId:5 },
+    { id:10, name:"Jake", gender:"boy", trait:"Funny", hobby:"Movies", bio:"Playful, social, and keeps things light until things get serious.",
+      likes:["Movie Night","Coffee Date","Loud Party","Road Trip","Chocolate Box","Fancy Gift","Adventure Date","Picnic Date"],
+      dislikes:["Work Overtime","Museum Date","Study Date","Write a Letter","Talk Things Out"], matchId:3 }
+  ];
+
+  const activities = [
+    { name:"Coffee Date", emoji:"☕", cost:12, happiness:8, relationship:6, trust:4, energy:-6, text:"A cozy date with time to talk." },
+    { name:"Movie Night", emoji:"🎬", cost:8, happiness:7, relationship:5, trust:2, energy:2, text:"Relaxing and easy quality time." },
+    { name:"Talk Things Out", emoji:"💬", cost:0, happiness:2, relationship:8, trust:12, energy:-8, text:"A serious conversation that can heal things." },
+    { name:"Road Trip", emoji:"🚗", cost:30, happiness:14, relationship:10, trust:3, energy:-14, text:"Fun, freedom, and a shared adventure." },
+    { name:"Stay Home", emoji:"🏠", cost:4, happiness:4, relationship:4, trust:1, energy:8, text:"A quiet night in together." },
+    { name:"Cook Together", emoji:"🍳", cost:10, happiness:6, relationship:7, trust:5, energy:-4, text:"A sweet activity that feels like building a life." },
+    { name:"Art Date", emoji:"🎨", cost:18, happiness:9, relationship:7, trust:2, energy:-6, text:"Creative and memorable." },
+    { name:"Adventure Date", emoji:"🧗", cost:24, happiness:12, relationship:8, trust:3, energy:-12, text:"Excitement can spark chemistry." },
+    { name:"Bookstore Date", emoji:"📚", cost:10, happiness:7, relationship:6, trust:3, energy:-2, text:"Slow, thoughtful, and intimate." },
+    { name:"Study Date", emoji:"📖", cost:6, happiness:6, relationship:6, trust:5, energy:-3, text:"Study together and help each other focus." },
+    { name:"Museum Date", emoji:"🏛", cost:14, happiness:8, relationship:7, trust:3, energy:-4, text:"A quiet outing full of interesting little details." },
+    { name:"Work Overtime", emoji:"💼", cost:0, happiness:-8, relationship:-6, trust:-4, energy:-16, moneyGain:28, text:"Useful for money, bad for connection." },
+    { name:"Loud Party", emoji:"🎉", cost:15, happiness:10, relationship:4, trust:1, energy:-10, text:"Fun and wild, but not everyone loves the scene." },
+    { name:"Picnic Date", emoji:"🧺", cost:12, happiness:9, relationship:8, trust:4, energy:-3, text:"Relaxed and romantic under the open sky." },
+    { name:"Ignore Problem", emoji:"🙈", cost:0, happiness:-4, relationship:-8, trust:-10, energy:5, text:"Avoidance never helps. But it's tempting." }
+  ];
+
+  const shopItems = [
+    { name:"Buy Flowers", emoji:"💐", cost:14, happiness:9, relationship:5, trust:2, text:"Simple and sweet." },
+    { name:"Write a Letter", emoji:"✉️", cost:4, happiness:7, relationship:6, trust:8, text:"Thoughtful and personal." },
+    { name:"Chocolate Box", emoji:"🍫", cost:10, happiness:6, relationship:4, trust:1, text:"A small affection boost." },
+    { name:"Fancy Gift", emoji:"🎁", cost:28, happiness:12, relationship:6, trust:0, text:"Big happiness, but expensive." },
+    { name:"Recharge Day", emoji:"🛋️", cost:6, happiness:2, relationship:1, trust:1, energy:20, text:"Recover energy and reset the mood." },
+    { name:"Apology Note", emoji:"📝", cost:2, happiness:4, relationship:5, trust:7, text:"When you've messed up and need to fix it." },
+    { name:"Romantic Dinner", emoji:"🕯️", cost:22, happiness:14, relationship:10, trust:4, text:"A big gesture that shows real effort." }
+  ];
+
+  const eventPool = [
+    { title:"Forgotten Anniversary", emoji:"😬", text:"One partner forgot something important. How do you respond?", choices:[
+      { label:"Apologize sincerely", happiness:3, relationship:6, trust:10, money:0, energy:-2, result:"A real apology softens the damage." },
+      { label:"Buy an expensive gift", happiness:8, relationship:4, trust:-1, money:-22, energy:0, result:"It helps, but feels like damage control." },
+      { label:"Pretend it's not a big deal", happiness:-10, relationship:-10, trust:-12, money:0, energy:0, result:"That made things much worse." }
+    ]},
+    { title:"Money Stress", emoji:"😰", text:"Bills are piling up and tension is growing.", choices:[
+      { label:"Plan a budget together", happiness:-1, relationship:5, trust:8, money:8, energy:-4, result:"Not romantic, but mature and stabilizing." },
+      { label:"Ignore it for now", happiness:0, relationship:-5, trust:-6, money:0, energy:0, result:"The stress lingers under the surface." },
+      { label:"Work extra hours", happiness:-6, relationship:-4, trust:-2, money:20, energy:-10, result:"You solved part of the problem, but at a cost." }
+    ]},
+    { title:"Jealousy Moment", emoji:"😤", text:"Someone misunderstood a message or interaction.", choices:[
+      { label:"Explain calmly and reassure", happiness:2, relationship:6, trust:9, money:0, energy:-3, result:"Trust grows through honesty." },
+      { label:"Get defensive", happiness:-7, relationship:-8, trust:-10, money:0, energy:-2, result:"Now it's a bigger issue than before." },
+      { label:"Distract with a fun date", happiness:6, relationship:2, trust:0, money:-14, energy:-4, result:"The mood improves, but the issue isn't resolved." }
+    ]},
+    { title:"Dream Opportunity", emoji:"✨", text:"A personal opportunity appears, but it demands time and energy.", choices:[
+      { label:"Support it fully", happiness:4, relationship:5, trust:8, money:0, energy:-8, result:"Support deepens the bond." },
+      { label:"Complain about the time loss", happiness:-6, relationship:-7, trust:-8, money:0, energy:0, result:"The relationship feels selfish and strained." },
+      { label:"Celebrate and plan around it", happiness:7, relationship:7, trust:5, money:-10, energy:-2, result:"You turn stress into teamwork." }
+    ]},
+    { title:"Family Pressure", emoji:"👨‍👩‍👧", text:"Outside pressure starts affecting the relationship.", choices:[
+      { label:"Stand together", happiness:3, relationship:8, trust:8, money:0, energy:-5, result:"Unity makes the relationship stronger." },
+      { label:"Blame each other", happiness:-9, relationship:-10, trust:-10, money:0, energy:-2, result:"That caused serious damage." },
+      { label:"Take a break and cool off", happiness:1, relationship:1, trust:2, money:-4, energy:6, result:"Not perfect, but better than a fight." }
+    ]},
+    { title:"Rainy Day Surprise", emoji:"🌧️", text:"Plans fell apart. What do you do with the unexpected free time?", choices:[
+      { label:"Cozy up and watch movies", happiness:8, relationship:6, trust:3, money:-4, energy:5, result:"Spontaneous quality time — the best kind." },
+      { label:"Use the time to talk deeply", happiness:3, relationship:9, trust:10, money:0, energy:-5, result:"Real connection made in an unexpected moment." },
+      { label:"Spend it scrolling on your phone", happiness:-3, relationship:-5, trust:-2, money:0, energy:3, result:"A missed opportunity." }
+    ]},
+    { title:"Old Friend Drama", emoji:"👀", text:"An old friend from one partner's past shows up unexpectedly.", choices:[
+      { label:"Welcome them openly", happiness:5, relationship:4, trust:7, money:0, energy:-3, result:"Confidence and trust shine through." },
+      { label:"Feel uncomfortable but say nothing", happiness:-4, relationship:-3, trust:-6, money:0, energy:-2, result:"Bottled feelings create distance." },
+      { label:"Talk about it afterward", happiness:2, relationship:7, trust:9, money:0, energy:-4, result:"Vulnerability brings you closer." }
+    ]}
+  ];
+
+  const tips = [
+    "💡 Check each person's <strong>Likes</strong> before choosing an activity — bonuses add up!",
+    "💡 When <strong>Trust</strong> is low, use 'Talk Things Out' or 'Write a Letter' to recover.",
+    "💡 <strong>Energy</strong> below 15 causes happiness and relationship penalties each turn.",
+    "💡 'Work Overtime' earns money but damages your relationship — use it sparingly.",
+    "💡 <strong>Events</strong> appear randomly. Choose responses that align with your weakest stat.",
+    "💡 The <strong>Stage</strong> badge shows your relationship level. Reach Engaged or Soulmates to unlock the best endings!",
+    "💡 <strong>Gifts</strong> from the shop don't cost a turn — use them freely to boost key stats.",
+    "💡 If <strong>Happiness</strong> or <strong>Relationship</strong> hits zero — it's game over!",
+    "💡 The <strong>Ignore Problem</strong> activity saves energy but destroys trust. Dangerous!",
+    "💡 You have 20 days. Plan your budget carefully — don't run out of money early."
+  ];
+
+  const achievements = [
+    { id:"first_activity", label:"First Date 💑", desc:"Completed your first activity.", unlocked:false },
+    { id:"trust_80", label:"Deep Trust 🤝", desc:"Reached 80+ Trust.", unlocked:false },
+    { id:"happy_90", label:"Pure Joy 😄", desc:"Reached 90+ Happiness.", unlocked:false },
+    { id:"survive_event", label:"Crisis Survived 🌪️", desc:"Made it through a life event.", unlocked:false },
+    { id:"reach_dating", label:"It's Official 💬", desc:"Reached the Dating stage.", unlocked:false },
+    { id:"reach_serious", label:"Getting Serious 💗", desc:"Reached the Serious stage.", unlocked:false },
+    { id:"reach_engaged", label:"Engaged! 💍", desc:"Reached the Engaged stage.", unlocked:false },
+    { id:"soulmate", label:"Soulmates ⭐", desc:"Reached the Soulmates stage.", unlocked:false },
+    { id:"rich", label:"Well Off 💵", desc:"Reached 140+ money.", unlocked:false },
+    { id:"survive_10", label:"Halfway There 📅", desc:"Reached Day 10.", unlocked:false }
+  ];
+
+  // ─── STATE ───────────────────────────────────────────────────────────────────
+  let selected = [], currentCouple = null, stats = {}, history = [];
+  let gameOver = false, pendingEvent = null, justPlayedActivity = "";
+  let unlockedAchievements = new Set();
+  let currentTip = 0;
+
+  // ─── HELPERS ─────────────────────────────────────────────────────────────────
+  const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const getInitials = name => name.slice(0, 2).toUpperCase();
+  const $ = id => document.getElementById(id);
+  const fmtSigned = n => (n >= 0 ? "+" : "") + n;
+
+  function setMessage(html) { $("message").innerHTML = html; }
+
+  function getStage(rel) {
+    if (rel >= 90) return "Soulmates 💫";
+    if (rel >= 75) return "Engaged 💍";
+    if (rel >= 55) return "Serious 💗";
+    if (rel >= 30) return "Dating 💬";
+    return "Talking 🌱";
+  }
+
+  function getStagePlain(rel) {
+    if (rel >= 90) return "Soulmates";
+    if (rel >= 75) return "Engaged";
+    if (rel >= 55) return "Serious";
+    if (rel >= 30) return "Dating";
+    return "Talking";
+  }
+
+  function isSpecialCouple(couple) {
+    return couple.map(c => c.name).sort().join("-") === "Jemily-Shalom";
+  }
+
+  function getMoodClass(h, r, t) {
+    const avg = (h + r + t) / 3;
+    if (avg >= 72) return { cls:"mood-great", text:"💞 Things are looking great! Keep nurturing this bond." };
+    if (avg >= 50) return { cls:"mood-ok", text:"🌤 Decent but could be stronger. Consider a meaningful activity." };
+    if (avg >= 30) return { cls:"mood-bad", text:"⚠️ Relationship is under stress. Take action soon." };
+    return { cls:"mood-critical", text:"🚨 Critical! The relationship is close to breaking. Act immediately!" };
+  }
+
+  function getPreferenceBonus(activityName) {
+    let hB = 0, rB = 0, tB = 0, notes = [];
+    currentCouple.forEach(p => {
+      if (p.likes.includes(activityName)) { hB += 6; rB += 4; tB += 2; notes.push(p.name + " loved it ❤️"); }
+      if (p.dislikes.includes(activityName)) { hB -= 7; rB -= 4; tB -= 2; notes.push(p.name + " disliked it 😒"); }
+    });
+    return { hB, rB, tB, notes };
+  }
+
+  // ─── TOASTS ──────────────────────────────────────────────────────────────────
+  function showToast(icon, title, sub, type = "") {
+    const el = document.createElement("div");
+    el.className = "toast" + (type ? " toast-" + type : "");
+    el.innerHTML = `<span class="toast-icon">${icon}</span><div class="toast-text"><strong>${title}</strong><span>${sub}</span></div>`;
+    $("toast-container").appendChild(el);
+    setTimeout(() => {
+      el.classList.add("fade-out");
+      setTimeout(() => el.remove(), 320);
+    }, 3500);
+  }
+
+  // ─── POPUP ───────────────────────────────────────────────────────────────────
+  function showPopup(html) {
+    $("popup-content").innerHTML = html;
+    $("popup-overlay").classList.remove("hidden");
+  }
+
+  function closePopup(e) {
+    if (!e || e.target === $("popup-overlay")) $("popup-overlay").classList.add("hidden");
+  }
+
+  function showHowToPlay() {
+    showPopup(`
+      <h2>📖 How to Play</h2>
+      <p style="margin-top:12px;">
+        <strong>1. Match the Couple</strong><br>
+        Each character has exactly one true match. Study their bios, traits, and hobbies to figure out who belongs together.<br><br>
+        <strong>2. Choose Daily Activities</strong><br>
+        Each day, pick one activity. Activities that match a person's <em>Likes</em> give bonus stats. Activities they <em>Dislike</em> will hurt.<br><br>
+        <strong>3. Handle Life Events</strong><br>
+        Random events appear after activities. Your choice of response matters — pick based on what your couple needs most.<br><br>
+        <strong>4. Watch Your Stats</strong><br>
+        Keep Happiness, Relationship, and Trust above zero — or it's game over. Also manage Money and Energy.<br><br>
+        <strong>5. Survive 20 Days</strong><br>
+        Reach Day 20 with high stats for the best endings. You can also unlock achievements along the way!
+      </p>
+    `);
+  }
+
+  // ─── RENDER CHARACTERS ───────────────────────────────────────────────────────
+  function renderCharacters() {
+    const list = $("character-list");
+    list.innerHTML = "";
+    shuffle(characters).forEach(ch => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="avatar">${getInitials(ch.name)}</div>
+        <h3 style="font-size:16px;margin-bottom:6px;">${ch.name}</h3>
+        <div>
+          <span class="tag">${ch.gender === "boy" ? "👦" : "👧"} ${ch.gender}</span>
+          <span class="tag">✨ ${ch.trait}</span>
+          <span class="tag">🎯 ${ch.hobby}</span>
+        </div>
+        <p style="color:var(--muted);font-size:12px;margin-top:10px;line-height:1.5;">${ch.bio}</p>
+        <div style="margin-top:8px;font-size:11px;color:#86efac;"><strong>Likes:</strong> ${ch.likes.join(", ")}</div>
+        <div style="margin-top:4px;font-size:11px;color:#fca5a5;"><strong>Dislikes:</strong> ${ch.dislikes.join(", ")}</div>
+      `;
+      card.onclick = () => selectCharacter(ch, card);
+      list.appendChild(card);
+    });
+  }
+
+  function selectCharacter(ch, cardEl) {
+    if (selected.find(s => s.character.id === ch.id) || selected.length >= 2) return;
+    selected.push({ character: ch, cardEl });
+    cardEl.classList.add("selected");
+
+    if (selected.length === 2) {
+      const a = selected[0].character, b = selected[1].character;
+      if (a.gender === b.gender) {
+        selected[0].cardEl.classList.add("wrong");
+        selected[1].cardEl.classList.add("wrong");
+        setMessage(`<span style="color:#fca5a5;">❌ ${a.name} and ${b.name} cannot be matched — only boy + girl pairings are allowed.</span>`);
+        setTimeout(() => { selected = []; renderCharacters(); setMessage("Pick any boy and any girl to start their story."); }, 1000);
+        return;
+      }
+      // Any boy + girl combo is valid — start the game
+      currentCouple = [a, b];
+      selected[0].cardEl.classList.remove("selected");
+      selected[1].cardEl.classList.remove("selected");
+      selected[0].cardEl.classList.add("correct");
+      selected[1].cardEl.classList.add("correct");
+      const special = isSpecialCouple(currentCouple);
+      setMessage(`<span style="color:#86efac;">&#x1F491; ${a.name} and ${b.name} are now a couple!${special ? " <strong>&#x2B50; Special Pair!</strong>" : ""}</span>`);
+      setTimeout(startGame, 900);
+    }
+  }
+
+  // ─── START GAME ──────────────────────────────────────────────────────────────
+  function startGame() {
+    $("match-screen").classList.add("hidden");
+    $("game-screen").classList.remove("hidden");
+
+    const special = isSpecialCouple(currentCouple);
+    stats = {
+      happiness: special ? 78 : 68,
+      money: 100,
+      relationship: special ? 72 : 55,
+      trust: special ? 76 : 52,
+      energy: 70,
+      day: 1
+    };
+    history = [];
+    gameOver = false;
+    pendingEvent = null;
+    justPlayedActivity = "";
+    unlockedAchievements = new Set();
+
+    const [a, b] = currentCouple;
+    $("couple-title").textContent = a.name + " + " + b.name;
+    $("couple-desc").textContent = `${a.trait} • ${a.hobby}   /   ${b.trait} • ${b.hobby}`;
+    $("avatar-a").textContent = getInitials(a.name);
+    $("avatar-b").textContent = getInitials(b.name);
+    if (special) $("special-pair-badge").classList.remove("hidden");
+    else $("special-pair-badge").classList.add("hidden");
+
+    renderPeopleSummary();
+    renderActivities();
+    renderShop();
+    updateStatsUI();
+    renderHistory();
+    renderAchievements();
+    rotateTip();
+    $("turn-summary").textContent = "No turn played yet.";
+    $("result-box").classList.add("hidden");
+    $("event-panel").classList.add("hidden");
+    buildTurnProgress();
+
+    setTimeout(() => {
+      showPopup(`
+        <h2>💑 ${a.name} + ${b.name}</h2>
+        <p style="margin-top:10px;">${special ? "⭐ This is a <strong>special pair</strong> — they start with extra chemistry and trust!" : "A new couple is born. Let's see how far they can go."}</p>
+        <div style="margin-top:14px;background:rgba(255,255,255,0.05);border-radius:12px;padding:14px;">
+          <div style="font-size:13px;margin-bottom:6px;"><strong>${a.name}</strong> — ${a.bio}</div>
+          <div style="font-size:13px;"><strong>${b.name}</strong> — ${b.bio}</div>
+        </div>
+        <p style="margin-top:12px;font-size:13px;">You have <strong>20 days</strong>. Choose activities, handle events, and build a lasting relationship!</p>
+        <button class="btn-primary" style="margin-top:14px;width:100%;" onclick="closePopup()">Let's Begin! 💞</button>
+      `);
+    }, 300);
+  }
+
+  function buildTurnProgress() {
+    const el = $("turn-progress");
+    el.innerHTML = "";
+    for (let i = 1; i <= 20; i++) {
+      const d = document.createElement("div");
+      d.className = "turn-dot" + (i < stats.day ? " done" : i === stats.day ? " current" : "");
+      el.appendChild(d);
+    }
+  }
+
+  function rotateTip() {
+    $("tip-text").innerHTML = tips[currentTip % tips.length];
+    currentTip++;
+  }
+
+  // ─── RENDER PEOPLE ───────────────────────────────────────────────────────────
+  function renderPeopleSummary() {
+    const box = $("people-summary");
+    box.innerHTML = currentCouple.map(p => `
+      <div class="person-mini">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <div class="avatar" style="width:38px;height:38px;font-size:14px;margin:0;">${getInitials(p.name)}</div>
+          <div>
+            <div style="font-weight:600;font-size:14px;">${p.name} <span class="mood-emoji" id="mood-${p.id}">😊</span></div>
+            <div style="font-size:11px;color:var(--muted);">${p.trait} · ${p.hobby}</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.4;">${p.bio}</div>
+        <div style="font-size:11px;color:#86efac;"><strong>Likes:</strong> ${p.likes.join(", ")}</div>
+        <div style="font-size:11px;color:#fca5a5;margin-top:2px;"><strong>Dislikes:</strong> ${p.dislikes.join(", ")}</div>
+      </div>
+    `).join("");
+  }
+
+  // ─── RENDER ACTIVITIES ───────────────────────────────────────────────────────
+  function renderActivities() {
+    const list = $("activity-list");
+    list.innerHTML = "";
+    activities.forEach(act => {
+      const pref = currentCouple ? getPreferenceBonus(act.name) : { notes: [] };
+      const badges = currentCouple ? currentCouple.map(p => {
+        if (p.likes.includes(act.name)) return `<span class="liked-badge likes-it">❤ ${p.name}</span>`;
+        if (p.dislikes.includes(act.name)) return `<span class="liked-badge dislikes-it">👎 ${p.name}</span>`;
+        return "";
+      }).join("") : "";
+
+      const div = document.createElement("div");
+      div.className = "activity-card";
+      div.innerHTML = `
+        <h4>${act.emoji} ${act.name} ${badges}</h4>
+        <div class="desc">${act.text}</div>
+        <div class="stats-row">
+          <span class="stat-pill sp-h">😊 ${fmtSigned(act.happiness)}</span>
+          <span class="stat-pill sp-r">💗 ${fmtSigned(act.relationship)}</span>
+          <span class="stat-pill sp-t">🤝 ${fmtSigned(act.trust)}</span>
+          <span class="stat-pill sp-e">⚡ ${fmtSigned(act.energy)}</span>
+          <span class="stat-pill sp-m">💵 ${act.moneyGain ? "+" + act.moneyGain : "-" + act.cost}</span>
+        </div>
+        <button class="btn-primary" style="width:100%;font-size:13px;padding:9px;">Choose</button>
+      `;
+      div.querySelector("button").onclick = () => playActivity(act);
+      list.appendChild(div);
+    });
+  }
+
+  // ─── RENDER SHOP ─────────────────────────────────────────────────────────────
+  function renderShop() {
+    const list = $("shop-list");
+    list.innerHTML = "";
+    shopItems.forEach(item => {
+      const pref = currentCouple ? getPreferenceBonus(item.name) : { notes: [] };
+      const badges = currentCouple ? currentCouple.map(p => {
+        if (p.likes.includes(item.name)) return `<span class="liked-badge likes-it">❤ ${p.name}</span>`;
+        if (p.dislikes.includes(item.name)) return `<span class="liked-badge dislikes-it">👎 ${p.name}</span>`;
+        return "";
+      }).join("") : "";
+
+      const div = document.createElement("div");
+      div.className = "shop-card";
+      div.innerHTML = `
+        <div style="font-size:20px;margin-bottom:6px;">${item.emoji}</div>
+        <h4 style="font-size:14px;margin-bottom:4px;">${item.name} ${badges}</h4>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.4;">${item.text}</p>
+        <div class="stats-row" style="margin-bottom:8px;">
+          ${item.happiness ? `<span class="stat-pill sp-h">😊 ${fmtSigned(item.happiness)}</span>` : ""}
+          ${item.relationship ? `<span class="stat-pill sp-r">💗 ${fmtSigned(item.relationship)}</span>` : ""}
+          ${item.trust ? `<span class="stat-pill sp-t">🤝 ${fmtSigned(item.trust)}</span>` : ""}
+          ${item.energy ? `<span class="stat-pill sp-e">⚡ ${fmtSigned(item.energy)}</span>` : ""}
+          <span class="stat-pill sp-m">💵 -${item.cost}</span>
+        </div>
+        <button class="btn-secondary" style="width:100%;font-size:12px;padding:8px;">Buy</button>
+      `;
+      div.querySelector("button").onclick = () => buyItem(item);
+      list.appendChild(div);
+    });
+  }
+
+  // ─── PLAY ACTIVITY ───────────────────────────────────────────────────────────
+  function playActivity(act) {
+    if (gameOver || pendingEvent) return;
+    if (stats.money < act.cost) {
+      showToast("💵", "Not enough money!", `You need $${act.cost} but only have $${stats.money}.`, "warn");
+      return;
+    }
+
+    const pref = getPreferenceBonus(act.name);
+    stats.money = clamp(stats.money - act.cost + (act.moneyGain || 0), 0, 160);
+    stats.happiness = clamp(stats.happiness + act.happiness + pref.hB - 2, 0, 100);
+    stats.relationship = clamp(stats.relationship + act.relationship + pref.rB - 1, 0, 100);
+    stats.trust = clamp(stats.trust + act.trust + pref.tB, 0, 100);
+    stats.energy = clamp(stats.energy + act.energy, 0, 100);
+
+    if (stats.energy <= 10) {
+      stats.happiness = clamp(stats.happiness - 6, 0, 100);
+      stats.relationship = clamp(stats.relationship - 4, 0, 100);
+      showToast("⚡", "Exhausted!", "Low energy is hurting the relationship.", "warn");
+    }
+
+    justPlayedActivity = act.name;
+    const prefText = pref.notes.length ? pref.notes.join(" · ") : "Neutral reaction.";
+    $("turn-summary").innerHTML = `<strong>${act.emoji} ${act.name}</strong><br><span style="color:var(--muted);">${prefText}</span>`;
+
+    history.unshift({ text: `Day ${stats.day}: ${act.emoji} ${act.name} — ${prefText}`, type: pref.hB > 0 ? "good" : pref.hB < 0 ? "bad" : "" });
+    history = history.slice(0, 10);
+
+    // Feedback toast
+    if (pref.notes.length) showToast(act.emoji, act.name, prefText, pref.hB > 0 ? "good" : "warn");
+
+    checkAchievements("first_activity");
+    checkAchievements("stat_checks");
+    rotateTip();
+    maybeTriggerEvent();
+    updateStatsUI();
+    renderHistory();
+    if (!checkGameEnd()) updateMood();
+  }
+
+  // ─── BUY ITEM ────────────────────────────────────────────────────────────────
+  function buyItem(item) {
+    if (gameOver || pendingEvent) return;
+    if (stats.money < item.cost) {
+      showToast("💵", "Not enough money!", `You need $${item.cost} but only have $${stats.money}.`, "warn");
+      return;
+    }
+    const pref = getPreferenceBonus(item.name);
+    stats.money = clamp(stats.money - item.cost, 0, 160);
+    stats.happiness = clamp(stats.happiness + (item.happiness || 0) + pref.hB, 0, 100);
+    stats.relationship = clamp(stats.relationship + (item.relationship || 0) + pref.rB, 0, 100);
+    stats.trust = clamp(stats.trust + (item.trust || 0) + pref.tB, 0, 100);
+    stats.energy = clamp(stats.energy + (item.energy || 0), 0, 100);
+
+    const prefText = pref.notes.length ? pref.notes.join(" · ") : "A helpful gesture.";
+    showToast(item.emoji, item.name + " purchased!", prefText, "good");
+    $("turn-summary").innerHTML = `<strong>${item.emoji} ${item.name}</strong> (Gift)<br><span style="color:var(--muted);">${prefText}</span>`;
+    history.unshift({ text: `Day ${stats.day}: ${item.emoji} ${item.name} — ${prefText}`, type: "good" });
+    history = history.slice(0, 10);
+
+    checkAchievements("stat_checks");
+    updateStatsUI();
+    renderHistory();
+    checkGameEnd();
+    updateMood();
+  }
+
+  // ─── EVENTS ──────────────────────────────────────────────────────────────────
+  function maybeTriggerEvent() {
+    if (Math.random() < 0.78) {
+      const event = eventPool[Math.floor(Math.random() * eventPool.length)];
+      pendingEvent = event;
+      showEvent(event);
+    } else {
+      endTurn();
+    }
+  }
+
+  function showEvent(event) {
+    const ep = $("event-panel");
+    ep.classList.remove("hidden");
+    $("event-emoji").textContent = event.emoji;
+    $("event-title").textContent = event.title;
+    $("event-text").textContent = event.text;
+
+    const choicesBox = $("event-choices");
+    choicesBox.innerHTML = "";
+    event.choices.forEach(choice => {
+      const btn = document.createElement("button");
+      btn.className = "btn-choice";
+      btn.innerHTML = `<strong>${choice.label}</strong><br><span style="font-size:12px;color:var(--muted);">${choice.result}</span>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;">
+        ${choice.happiness ? `<span class="stat-pill sp-h" style="font-size:10px;">😊 ${fmtSigned(choice.happiness)}</span>` : ""}
+        ${choice.relationship ? `<span class="stat-pill sp-r" style="font-size:10px;">💗 ${fmtSigned(choice.relationship)}</span>` : ""}
+        ${choice.trust ? `<span class="stat-pill sp-t" style="font-size:10px;">🤝 ${fmtSigned(choice.trust)}</span>` : ""}
+        ${choice.money ? `<span class="stat-pill sp-m" style="font-size:10px;">💵 ${fmtSigned(choice.money)}</span>` : ""}
+      </div>`;
+      btn.onclick = () => resolveEvent(choice);
+      choicesBox.appendChild(btn);
+    });
+
+    showToast(event.emoji, "Life Event!", event.title, "info");
+    checkAchievements("survive_event");
+  }
+
+  function resolveEvent(choice) {
+    if (!pendingEvent) return;
+    stats.happiness = clamp(stats.happiness + choice.happiness, 0, 100);
+    stats.relationship = clamp(stats.relationship + choice.relationship, 0, 100);
+    stats.trust = clamp(stats.trust + choice.trust, 0, 100);
+    stats.money = clamp(stats.money + choice.money, 0, 160);
+    stats.energy = clamp(stats.energy + (choice.energy || 0), 0, 100);
+
+    history.unshift({ text: `Day ${stats.day}: 🌀 ${pendingEvent.title} → "${choice.label}"`, type: "event" });
+    history = history.slice(0, 10);
+
+    $("turn-summary").innerHTML = `<strong>${justPlayedActivity}</strong> → <strong>${pendingEvent.emoji} ${pendingEvent.title}</strong><br><span style="color:var(--muted);">"${choice.label}" — ${choice.result}</span>`;
+    showToast("✅", "Event resolved!", choice.result);
+
+    pendingEvent = null;
+    $("event-panel").classList.add("hidden");
+
+    checkAchievements("stat_checks");
+    updateStatsUI();
+    renderHistory();
+    $("turn-summary-panel").classList.add("result-flash");
+    setTimeout(() => $("turn-summary-panel").classList.remove("result-flash"), 500);
+
+    if (!checkGameEnd()) { endTurn(); updateMood(); }
+  }
+
+  // ─── END TURN ────────────────────────────────────────────────────────────────
+  function endTurn() {
+    if (gameOver) return;
+    stats.day++;
+    if (stats.day > 20) { finishByEnding(); return; }
+    buildTurnProgress();
+    updateStatsUI();
+    renderHistory();
+    if (stats.day === 10) checkAchievements("survive_10");
+  }
+
+  // ─── UPDATE UI ───────────────────────────────────────────────────────────────
+  function updateStatsUI() {
+    $("happiness-value").textContent = stats.happiness;
+    $("money-value").textContent = stats.money;
+    $("relationship-value").textContent = stats.relationship;
+    $("trust-value").textContent = stats.trust;
+    $("energy-value").textContent = stats.energy;
+    $("day-value").textContent = stats.day;
+    $("stage-label").textContent = getStage(stats.relationship);
+
+    const setBar = (id, val, cls) => {
+      const b = $(id);
+      b.style.width = Math.min(val, 100) + "%";
+      b.className = "fill " + cls;
+    };
+    setBar("happiness-bar", stats.happiness, "fill-pink");
+    setBar("money-bar", Math.min(stats.money, 100), "fill-blue");
+    setBar("relationship-bar", stats.relationship, "fill-green");
+    setBar("trust-bar", stats.trust, "fill-yellow");
+    setBar("energy-bar", stats.energy, "fill-teal");
+
+    // Warnings
+    const warn = (statVal, warnId, threshold) => {
+      $(warnId).classList.toggle("hidden", statVal > threshold);
+    };
+    warn(stats.happiness, "happiness-warn", 20);
+    warn(stats.relationship, "relationship-warn", 20);
+    warn(stats.trust, "trust-warn", 20);
+    warn(stats.money, "money-warn", 20);
+    warn(stats.energy, "energy-warn", 18);
+
+    // Person mood emojis
+    if (currentCouple) {
+      currentCouple.forEach(p => {
+        const el = $("mood-" + p.id);
+        if (!el) return;
+        if (stats.happiness >= 70) el.textContent = "😄";
+        else if (stats.happiness >= 45) el.textContent = "🙂";
+        else if (stats.happiness >= 25) el.textContent = "😐";
+        else el.textContent = "😢";
+      });
+    }
+
+    checkAchievements("stat_checks");
+  }
+
+  function updateMood() {
+    const { cls, text } = getMoodClass(stats.happiness, stats.relationship, stats.trust);
+    const banner = $("mood-banner");
+    banner.className = "mood-banner " + cls;
+    $("mood-text").textContent = text;
+  }
+
+  // ─── HISTORY ─────────────────────────────────────────────────────────────────
+  function renderHistory() {
+    const list = $("history-list");
+    if (!history.length) { list.innerHTML = `<p style="color:var(--muted);font-size:13px;">Your story will appear here.</p>`; return; }
+    list.innerHTML = history.map(h =>
+      `<div class="history-item hi-${h.type || ''}">${h.text}</div>`
+    ).join("");
+  }
+
+  // ─── ACHIEVEMENTS ────────────────────────────────────────────────────────────
+  function checkAchievements(trigger) {
+    const unlock = id => {
+      if (!unlockedAchievements.has(id)) {
+        unlockedAchievements.add(id);
+        const ach = achievements.find(a => a.id === id);
+        if (ach) {
+          showToast("🏆", ach.label, ach.desc, "good");
+          renderAchievements();
+        }
+      }
+    };
+    if (trigger === "first_activity") unlock("first_activity");
+    if (trigger === "survive_event") unlock("survive_event");
+    if (trigger === "survive_10") unlock("survive_10");
+    if (trigger === "stat_checks") {
+      if (stats.trust >= 80) unlock("trust_80");
+      if (stats.happiness >= 90) unlock("happy_90");
+      if (stats.money >= 140) unlock("rich");
+      const stage = getStagePlain(stats.relationship);
+      if (["Dating","Serious","Engaged","Soulmates"].includes(stage)) unlock("reach_dating");
+      if (["Serious","Engaged","Soulmates"].includes(stage)) unlock("reach_serious");
+      if (["Engaged","Soulmates"].includes(stage)) unlock("reach_engaged");
+      if (stage === "Soulmates") unlock("soulmate");
+    }
+  }
+
+  function renderAchievements() {
+    const el = $("achievements-list");
+    if (!unlockedAchievements.size) { el.innerHTML = `<p style="color:var(--muted);font-size:13px;">Play to unlock achievements!</p>`; return; }
+    el.innerHTML = [...unlockedAchievements].map(id => {
+      const a = achievements.find(ac => ac.id === id);
+      return `<div class="achievement"><span style="font-size:18px;">${a.label.split(" ").pop()}</span><div><strong style="font-size:13px;">${a.label}</strong><div style="font-size:11px;color:var(--muted);">${a.desc}</div></div></div>`;
+    }).join("");
+  }
+
+  // ─── GAME END ────────────────────────────────────────────────────────────────
+  function checkGameEnd() {
+    if (stats.happiness <= 0) { showEnding("Breakup Ending 💔", "They lost the joy in the relationship and drifted apart.", "loss"); return true; }
+    if (stats.relationship <= 0) { showEnding("Cold Ending 🧊", "The connection completely collapsed. Nothing left to save.", "loss"); return true; }
+    if (stats.trust <= 0) { showEnding("Trust Broken Ending 🕳️", "Without trust, the relationship couldn't survive the pressure.", "loss"); return true; }
+    if (stats.money <= 0 && stats.day < 10) { showEnding("Financial Collapse Ending 💸", "The stress of having no money crushed the relationship early.", "loss"); return true; }
+    return false;
+  }
+
+  function finishByEnding() {
+    const special = isSpecialCouple(currentCouple);
+    if (stats.relationship >= 90 && stats.trust >= 85 && stats.happiness >= 75) {
+      showEnding(special ? "Soulmate Ending ⭐💞" : "Perfect Ending 💫", special ? "Shalom and Jemily became soulmates and built something rare and truly lasting." : "They built an amazing relationship and made it through everything together.", "win");
+    } else if (stats.relationship >= 70 && stats.trust >= 65) {
+      showEnding("Stable Love Ending 💗", "They made it through the chaos and built a strong future together.", "win");
+    } else if (stats.relationship >= 45) {
+      showEnding("Messy But Together Ending 🌤", "They survived, but there's still a lot to work through.", "neutral");
+    } else {
+      showEnding("Uncertain Future Ending 🌫️", "They didn't fully break up, but the future feels unstable.", "loss");
+    }
+  }
+
+  function showEnding(title, text, type) {
+    gameOver = true;
+    $("event-panel").classList.add("hidden");
+    const box = $("result-box");
+    box.classList.remove("hidden", "ending-win", "ending-loss", "ending-neutral");
+    box.classList.add("panel", "ending-" + type);
+    box.innerHTML = `
+      <h2 style="font-family:'Playfair Display',serif;font-size:22px;margin-bottom:10px;">${title}</h2>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:14px;">${text}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:16px;">
+        <span>😊 Happiness: <strong>${stats.happiness}</strong></span>
+        <span>💗 Relationship: <strong>${stats.relationship}</strong></span>
+        <span>🤝 Trust: <strong>${stats.trust}</strong></span>
+        <span>💵 Money: <strong>${stats.money}</strong></span>
+      </div>
+      <p style="font-size:13px;color:var(--muted);">Final Stage: <strong>${getStage(stats.relationship)}</strong></p>
+      <button class="btn-primary" style="margin-top:16px;" onclick="resetGame()">Play Again ↩</button>
+    `;
+    if (type === "win") showToast("🎉", "Congratulations!", title, "good");
+    else showToast("💔", "Game Over", title, "warn");
+  }
+
+  // ─── RESET ───────────────────────────────────────────────────────────────────
+  function resetGame() {
+    selected = []; currentCouple = null; stats = {}; history = [];
+    gameOver = false; pendingEvent = null; justPlayedActivity = "";
+    unlockedAchievements = new Set(); currentTip = 0;
+    $("match-screen").classList.remove("hidden");
+    $("game-screen").classList.add("hidden");
+    $("event-panel").classList.add("hidden");
+    $("result-box").classList.add("hidden");
+    $("popup-overlay").classList.add("hidden");
+    setMessage("Pick any boy and any girl to start their story.");
+    renderCharacters();
+  }
+
+  // ─── INIT ────────────────────────────────────────────────────────────────────
+  setMessage("Pick any boy and any girl to start their story.");
+  renderCharacters();
+</script>
+</body>
+</html>
